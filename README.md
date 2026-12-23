@@ -33,3 +33,6 @@ Armenian is not offered, because the service has no Armenian voice.
 `.env` holds your ElevenLabs key. Never share or upload it.
 
 The other guides (`QUICKSTART.md`, `COMPLETION_REPORT.md` and so on), the `test_*.py` files next to this one, `train_model.py`, `voice_cloner.py` and `tts_service.py` belong to the old version and are no longer used.
+
+## Team
+Built by Abdul Ahad Razaq.
