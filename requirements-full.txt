@@ -1,0 +1,9 @@
+# Full AI Voice Generator Requirements
+# Use this when upgrading to Python 3.10 or 3.11
+
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+pydub>=0.25.1
+TTS>=0.22.0
+tortoise-tts>=0.0.17

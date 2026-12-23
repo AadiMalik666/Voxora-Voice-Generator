@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Voice Generator - 100+ Characters</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f5f7fa;
+            border-radius: 10px;
+        }
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        textarea, select, input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        textarea:focus, select:focus, input[type="file"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .character-info {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #333;
+        }
+        .character-info-detail {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .detail-badge {
+            background: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #667eea;
+            border: 1px solid #667eea;
+        }
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .row.full {
+            grid-template-columns: 1fr;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .generate-btn {
+            background: #667eea;
+            color: white;
+        }
+        .generate-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .generate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .reset-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .reset-btn:hover {
+            background: #e0e0e0;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+            font-weight: 500;
+        }
+        .status.loading {
+            display: block;
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .status.success {
+            display: block;
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        .status.error {
+            display: block;
+            background: #ffebee;
+            color: #d32f2f;
+        }
+        .file-name {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .languages-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .lang-badge {
+            background: #e8edff;
+            color: #667eea;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            border: 1px solid #667eea;
+        }
+        @media (max-width: 600px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎙️ AI Voice Generator</h1>
+        <p class="subtitle">Transform text to speech with 100+ characters in 30+ languages</p>
+        
+        <div class="stats" id="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="characterCount">0</div>
+                <div class="stat-label">Characters</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="languageCount">0</div>
+                <div class="stat-label">Languages</div>
+            </div>
+        </div>
+        
+        <form id="voiceForm">
+            <div class="row">
+                <div class="form-group">
+                    <label for="character">Select Character:</label>
+                    <select id="character" required>
+                        <option value="">Loading characters...</option>
+                    </select>
+                    <div class="character-info" id="charInfo" style="display: none;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="language">Language:</label>
+                    <select id="language" required>
+                        <option value="">Select language...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="text">Text to Convert:</label>
+                <textarea id="text" placeholder="Enter text... The longer the text, the better the results." required></textarea>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="model">Select Model:</label>
+                    <select id="model" required>
+                        <option value="xtts">XTTS v2 (Fast & Good Quality)</option>
+                        <option value="tortoise">Tortoise TTS (Slower & Ultra Realistic)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="voice">Upload Voice Sample:</label>
+                    <input type="file" id="voice" accept=".wav,.mp3,.ogg" required>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="generate-btn" id="generateBtn">Generate Voice</button>
+                <button type="reset" class="reset-btn">Clear</button>
+            </div>
+
+            <div class="status" id="status"></div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('voiceForm');
+        const status = document.getElementById('status');
+        const generateBtn = document.getElementById('generateBtn');
+        const voiceInput = document.getElementById('voice');
+        const fileNameDiv = document.getElementById('fileName');
+        const characterSelect = document.getElementById('character');
+        const languageSelect = document.getElementById('language');
+        const charInfo = document.getElementById('charInfo');
+        
+        let characters = [];
+        let languages = {};
+
+        // Load characters and languages on startup
+        async function loadCharactersAndLanguages() {
+            try {
+                const [charRes, langRes] = await Promise.all([
+                    fetch('http://127.0.0.1:8000/characters'),
+                    fetch('http://127.0.0.1:8000/languages')
+                ]);
+
+                const charData = await charRes.json();
+                const langData = await langRes.json();
+
+                characters = charData.characters;
+                languages = Object.fromEntries(
+                    langData.languages.map(l => [l.code, l.name])
+                );
+
+                // Update stats
+                document.getElementById('characterCount').textContent = characters.length;
+                document.getElementById('languageCount').textContent = langData.languages.length;
+
+                // Populate character select
+                characterSelect.innerHTML = '<option value="">Select a character...</option>';
+                characters.forEach(char => {
+                    const option = document.createElement('option');
+                    option.value = char.id;
+                    option.textContent = `${char.name} (${char.accent})`;
+                    characterSelect.appendChild(option);
+                });
+
+                // Populate language select
+                languageSelect.innerHTML = '<option value="">Select language...</option>';
+                Object.entries(languages).forEach(([code, name]) => {
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = name;
+                    languageSelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Failed to load characters/languages:', error);
+                showStatus('Failed to load data from server', 'error');
+            }
+        }
+
+        // Update character info display
+        characterSelect.addEventListener('change', (e) => {
+            const charId = parseInt(e.target.value);
+            const character = characters.find(c => c.id === charId);
+
+            if (character) {
+                langInfo = character.languages.map(code => languages[code] || code).join(', ');
+                charInfo.innerHTML = `
+                    <div>
+                        <strong>${character.name}</strong> - ${character.description}
+                        <div class="character-info-detail">
+                            <div class="detail-badge">Gender: ${character.gender}</div>
+                            <div class="detail-badge">Age: ${character.age}</div>
+                            <div class="detail-badge">Accent: ${character.accent}</div>
+                        </div>
+                        <div class="languages-list">
+                            <strong style="width: 100%;">Speaks:</strong>
+                            ${character.languages.map(code => 
+                                `<div class="lang-badge">${languages[code]}</div>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+                charInfo.style.display = 'block';
+
+                // Filter available languages
+                languageSelect.innerHTML = '<option value="">Select language...</option>';
+                character.languages.forEach(code => {
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = languages[code];
+                    languageSelect.appendChild(option);
+                });
+                languageSelect.value = '';
+            } else {
+                charInfo.style.display = 'none';
+                languageSelect.innerHTML = '<option value="">Select language...</option>';
+            }
+        });
+
+        voiceInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                fileNameDiv.textContent = `Selected: ${e.target.files[0].name}`;
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const text = document.getElementById('text').value;
+            const model = document.getElementById('model').value;
+            const voiceFile = voiceInput.files[0];
+            const characterId = document.getElementById('character').value;
+            const language = document.getElementById('language').value;
+
+            if (!text || !voiceFile || !characterId || !language) {
+                showStatus('Please fill in all fields', 'error');
+                return;
+            }
+
+            const character = characters.find(c => c.id === parseInt(characterId));
+
+            const formData = new FormData();
+            formData.append('text', text);
+            formData.append('model', model);
+            formData.append('voice', voiceFile);
+            formData.append('character_id', characterId);
+            formData.append('language', language);
+
+            generateBtn.disabled = true;
+            showStatus(`Generating with ${character.name} in ${languages[language]}... This may take a minute or two.`, 'loading');
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/generate', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || `Server error: ${response.statusText}`);
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = response.headers.get('content-disposition')?.split('filename=')[1]?.replace(/"/g, '') 
+                    || `${character.name}_voice.mp3`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                showStatus(`✓ Voice generated successfully! Downloaded as ${character.name}'s voice.`, 'success');
+            } catch (error) {
+                showStatus(`Error: ${error.message}. Make sure the backend is running on http://127.0.0.1:8000`, 'error');
+            } finally {
+                generateBtn.disabled = false;
+            }
+        });
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        // Load data on page load
+        loadCharactersAndLanguages();
+    </script>
+</body>
+</html>

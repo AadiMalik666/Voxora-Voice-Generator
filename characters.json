@@ -1,0 +1,948 @@
+{
+  "characters": [
+    {
+      "id": 1,
+      "name": "Alex",
+      "gender": "neutral",
+      "age": "young adult",
+      "accent": "american",
+      "languages": ["en"],
+      "description": "Friendly and energetic young professional voice"
+    },
+    {
+      "id": 2,
+      "name": "Morgan",
+      "gender": "neutral",
+      "age": "adult",
+      "accent": "british",
+      "languages": ["en"],
+      "description": "Professional and sophisticated British accent"
+    },
+    {
+      "id": 3,
+      "name": "Jordan",
+      "gender": "neutral",
+      "age": "young adult",
+      "accent": "australian",
+      "languages": ["en"],
+      "description": "Casual and friendly Australian voice"
+    },
+    {
+      "id": 4,
+      "name": "Casey",
+      "gender": "male",
+      "age": "adult",
+      "accent": "american",
+      "languages": ["en"],
+      "description": "Deep and authoritative male voice"
+    },
+    {
+      "id": 5,
+      "name": "Riley",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "american",
+      "languages": ["en"],
+      "description": "Warm and friendly female voice"
+    },
+    {
+      "id": 6,
+      "name": "Taylor",
+      "gender": "female",
+      "age": "adult",
+      "accent": "canadian",
+      "languages": ["en"],
+      "description": "Clear and professional female voice"
+    },
+    {
+      "id": 7,
+      "name": "Cameron",
+      "gender": "male",
+      "age": "senior",
+      "accent": "british",
+      "languages": ["en"],
+      "description": "Distinguished elderly British gentleman"
+    },
+    {
+      "id": 8,
+      "name": "Dakota",
+      "gender": "female",
+      "age": "young",
+      "accent": "american",
+      "languages": ["en"],
+      "description": "Youthful and energetic female voice"
+    },
+    {
+      "id": 9,
+      "name": "Adrian",
+      "gender": "male",
+      "age": "young adult",
+      "accent": "american",
+      "languages": ["en", "es"],
+      "description": "Modern Spanish-English bilingual voice"
+    },
+    {
+      "id": 10,
+      "name": "Sofia",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "spanish",
+      "languages": ["es", "en"],
+      "description": "Elegant Spanish female voice"
+    },
+    {
+      "id": 11,
+      "name": "Marco",
+      "gender": "male",
+      "age": "adult",
+      "accent": "italian",
+      "languages": ["it", "en"],
+      "description": "Warm Italian male voice"
+    },
+    {
+      "id": 12,
+      "name": "Giulia",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "italian",
+      "languages": ["it", "en"],
+      "description": "Melodic Italian female voice"
+    },
+    {
+      "id": 13,
+      "name": "Jean",
+      "gender": "male",
+      "age": "adult",
+      "accent": "french",
+      "languages": ["fr", "en"],
+      "description": "Sophisticated French accent"
+    },
+    {
+      "id": 14,
+      "name": "Marie",
+      "gender": "female",
+      "age": "adult",
+      "accent": "french",
+      "languages": ["fr", "en"],
+      "description": "Graceful French female voice"
+    },
+    {
+      "id": 15,
+      "name": "Hans",
+      "gender": "male",
+      "age": "adult",
+      "accent": "german",
+      "languages": ["de", "en"],
+      "description": "Strong German male voice"
+    },
+    {
+      "id": 16,
+      "name": "Greta",
+      "gender": "female",
+      "age": "adult",
+      "accent": "german",
+      "languages": ["de", "en"],
+      "description": "Clear German female voice"
+    },
+    {
+      "id": 17,
+      "name": "Yuki",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "japanese",
+      "languages": ["ja", "en"],
+      "description": "Gentle Japanese female voice"
+    },
+    {
+      "id": 18,
+      "name": "Kenji",
+      "gender": "male",
+      "age": "adult",
+      "accent": "japanese",
+      "languages": ["ja", "en"],
+      "description": "Professional Japanese male voice"
+    },
+    {
+      "id": 19,
+      "name": "Lin",
+      "gender": "male",
+      "age": "adult",
+      "accent": "mandarin",
+      "languages": ["zh", "en"],
+      "description": "Smooth Mandarin Chinese voice"
+    },
+    {
+      "id": 20,
+      "name": "Wei",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "mandarin",
+      "languages": ["zh", "en"],
+      "description": "Clear Mandarin Chinese female voice"
+    },
+    {
+      "id": 21,
+      "name": "Dmitri",
+      "gender": "male",
+      "age": "adult",
+      "accent": "russian",
+      "languages": ["ru", "en"],
+      "description": "Deep Russian male voice"
+    },
+    {
+      "id": 22,
+      "name": "Natasha",
+      "gender": "female",
+      "age": "adult",
+      "accent": "russian",
+      "languages": ["ru", "en"],
+      "description": "Expressive Russian female voice"
+    },
+    {
+      "id": 23,
+      "name": "Raj",
+      "gender": "male",
+      "age": "adult",
+      "accent": "indian",
+      "languages": ["hi", "en"],
+      "description": "Warm Indian Hindi speaker"
+    },
+    {
+      "id": 24,
+      "name": "Priya",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "indian",
+      "languages": ["hi", "en"],
+      "description": "Melodious Indian female voice"
+    },
+    {
+      "id": 25,
+      "name": "Carlos",
+      "gender": "male",
+      "age": "adult",
+      "accent": "latin_american",
+      "languages": ["es"],
+      "description": "Authentic Latin American Spanish"
+    },
+    {
+      "id": 26,
+      "name": "Isabella",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "latin_american",
+      "languages": ["es"],
+      "description": "Vibrant Latin American female"
+    },
+    {
+      "id": 27,
+      "name": "Lucas",
+      "gender": "male",
+      "age": "young adult",
+      "accent": "portuguese",
+      "languages": ["pt"],
+      "description": "Brazilian Portuguese male voice"
+    },
+    {
+      "id": 28,
+      "name": "Fernanda",
+      "gender": "female",
+      "age": "adult",
+      "accent": "portuguese",
+      "languages": ["pt"],
+      "description": "Brazilian Portuguese female voice"
+    },
+    {
+      "id": 29,
+      "name": "Sven",
+      "gender": "male",
+      "age": "adult",
+      "accent": "swedish",
+      "languages": ["sv", "en"],
+      "description": "Scandinavian Swedish voice"
+    },
+    {
+      "id": 30,
+      "name": "Ingrid",
+      "gender": "female",
+      "age": "adult",
+      "accent": "swedish",
+      "languages": ["sv", "en"],
+      "description": "Nordic Swedish female voice"
+    },
+    {
+      "id": 31,
+      "name": "Olaf",
+      "gender": "male",
+      "age": "adult",
+      "accent": "norwegian",
+      "languages": ["no", "en"],
+      "description": "Norwegian male voice"
+    },
+    {
+      "id": 32,
+      "name": "Sigrid",
+      "gender": "female",
+      "age": "adult",
+      "accent": "norwegian",
+      "languages": ["no", "en"],
+      "description": "Norwegian female voice"
+    },
+    {
+      "id": 33,
+      "name": "Viktor",
+      "gender": "male",
+      "age": "senior",
+      "accent": "polish",
+      "languages": ["pl", "en"],
+      "description": "Distinguished Polish voice"
+    },
+    {
+      "id": 34,
+      "name": "Katarzyna",
+      "gender": "female",
+      "age": "adult",
+      "accent": "polish",
+      "languages": ["pl", "en"],
+      "description": "Polish female voice"
+    },
+    {
+      "id": 35,
+      "name": "Arjun",
+      "gender": "male",
+      "age": "young adult",
+      "accent": "indian_english",
+      "languages": ["en"],
+      "description": "Modern Indian English speaker"
+    },
+    {
+      "id": 36,
+      "name": "Ananya",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "indian_english",
+      "languages": ["en"],
+      "description": "Confident Indian English female"
+    },
+    {
+      "id": 37,
+      "name": "Thabo",
+      "gender": "male",
+      "age": "adult",
+      "accent": "south_african",
+      "languages": ["en"],
+      "description": "South African English male"
+    },
+    {
+      "id": 38,
+      "name": "Zena",
+      "gender": "female",
+      "age": "adult",
+      "accent": "south_african",
+      "languages": ["en"],
+      "description": "South African English female"
+    },
+    {
+      "id": 39,
+      "name": "Liam",
+      "gender": "male",
+      "age": "young adult",
+      "accent": "irish",
+      "languages": ["en"],
+      "description": "Irish English with local charm"
+    },
+    {
+      "id": 40,
+      "name": "Siobhan",
+      "gender": "female",
+      "age": "adult",
+      "accent": "irish",
+      "languages": ["en"],
+      "description": "Irish female with warmth"
+    },
+    {
+      "id": 41,
+      "name": "Ewan",
+      "gender": "male",
+      "age": "adult",
+      "accent": "scottish",
+      "languages": ["en"],
+      "description": "Scottish English speaker"
+    },
+    {
+      "id": 42,
+      "name": "Morag",
+      "gender": "female",
+      "age": "adult",
+      "accent": "scottish",
+      "languages": ["en"],
+      "description": "Scottish female voice"
+    },
+    {
+      "id": 43,
+      "name": "Yuki_Male",
+      "gender": "male",
+      "age": "young adult",
+      "accent": "japanese",
+      "languages": ["ja"],
+      "description": "Youthful Japanese male voice"
+    },
+    {
+      "id": 44,
+      "name": "Seoul",
+      "gender": "male",
+      "age": "adult",
+      "accent": "korean",
+      "languages": ["ko", "en"],
+      "description": "Modern Korean male voice"
+    },
+    {
+      "id": 45,
+      "name": "Min-jee",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "korean",
+      "languages": ["ko", "en"],
+      "description": "Korean female voice"
+    },
+    {
+      "id": 46,
+      "name": "Saimon",
+      "gender": "male",
+      "age": "adult",
+      "accent": "thai",
+      "languages": ["th", "en"],
+      "description": "Thai male voice"
+    },
+    {
+      "id": 47,
+      "name": "Niran",
+      "gender": "female",
+      "age": "adult",
+      "accent": "thai",
+      "languages": ["th", "en"],
+      "description": "Thai female voice"
+    },
+    {
+      "id": 48,
+      "name": "Arjun_Singh",
+      "gender": "male",
+      "age": "adult",
+      "accent": "hindi",
+      "languages": ["hi"],
+      "description": "Traditional Hindi speaker"
+    },
+    {
+      "id": 49,
+      "name": "Anjali",
+      "gender": "female",
+      "age": "adult",
+      "accent": "hindi",
+      "languages": ["hi"],
+      "description": "Hindi female voice"
+    },
+    {
+      "id": 50,
+      "name": "Jamal",
+      "gender": "male",
+      "age": "adult",
+      "accent": "arabic",
+      "languages": ["ar", "en"],
+      "description": "Arabic male voice"
+    },
+    {
+      "id": 51,
+      "name": "Amira",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "arabic",
+      "languages": ["ar", "en"],
+      "description": "Arabic female voice"
+    },
+    {
+      "id": 52,
+      "name": "Youssef",
+      "gender": "male",
+      "age": "adult",
+      "accent": "egyptian",
+      "languages": ["ar"],
+      "description": "Egyptian Arabic male"
+    },
+    {
+      "id": 53,
+      "name": "Leila",
+      "gender": "female",
+      "age": "adult",
+      "accent": "egyptian",
+      "languages": ["ar"],
+      "description": "Egyptian Arabic female"
+    },
+    {
+      "id": 54,
+      "name": "Ahmed",
+      "gender": "male",
+      "age": "adult",
+      "accent": "gulf_arabic",
+      "languages": ["ar"],
+      "description": "Gulf Arabic male voice"
+    },
+    {
+      "id": 55,
+      "name": "Nourah",
+      "gender": "female",
+      "age": "adult",
+      "accent": "gulf_arabic",
+      "languages": ["ar"],
+      "description": "Gulf Arabic female voice"
+    },
+    {
+      "id": 56,
+      "name": "Eli",
+      "gender": "male",
+      "age": "young adult",
+      "accent": "hebrew",
+      "languages": ["he", "en"],
+      "description": "Israeli Hebrew male"
+    },
+    {
+      "id": 57,
+      "name": "Miriam",
+      "gender": "female",
+      "age": "adult",
+      "accent": "hebrew",
+      "languages": ["he", "en"],
+      "description": "Hebrew female voice"
+    },
+    {
+      "id": 58,
+      "name": "Kostas",
+      "gender": "male",
+      "age": "adult",
+      "accent": "greek",
+      "languages": ["el", "en"],
+      "description": "Greek male voice"
+    },
+    {
+      "id": 59,
+      "name": "Sophia",
+      "gender": "female",
+      "age": "adult",
+      "accent": "greek",
+      "languages": ["el", "en"],
+      "description": "Greek female voice"
+    },
+    {
+      "id": 60,
+      "name": "Jaroslaw",
+      "gender": "male",
+      "age": "adult",
+      "accent": "czech",
+      "languages": ["cs", "en"],
+      "description": "Czech male voice"
+    },
+    {
+      "id": 61,
+      "name": "Petra",
+      "gender": "female",
+      "age": "adult",
+      "accent": "czech",
+      "languages": ["cs", "en"],
+      "description": "Czech female voice"
+    },
+    {
+      "id": 62,
+      "name": "Balazs",
+      "gender": "male",
+      "age": "adult",
+      "accent": "hungarian",
+      "languages": ["hu", "en"],
+      "description": "Hungarian male voice"
+    },
+    {
+      "id": 63,
+      "name": "Bea",
+      "gender": "female",
+      "age": "adult",
+      "accent": "hungarian",
+      "languages": ["hu", "en"],
+      "description": "Hungarian female voice"
+    },
+    {
+      "id": 64,
+      "name": "Piotr",
+      "gender": "male",
+      "age": "senior",
+      "accent": "russian_elder",
+      "languages": ["ru"],
+      "description": "Elderly Russian male with depth"
+    },
+    {
+      "id": 65,
+      "name": "Vera",
+      "gender": "female",
+      "age": "senior",
+      "accent": "russian_elder",
+      "languages": ["ru"],
+      "description": "Elderly Russian female with experience"
+    },
+    {
+      "id": 66,
+      "name": "Igor",
+      "gender": "male",
+      "age": "adult",
+      "accent": "ukrainian",
+      "languages": ["uk", "ru"],
+      "description": "Ukrainian male voice"
+    },
+    {
+      "id": 67,
+      "name": "Olena",
+      "gender": "female",
+      "age": "adult",
+      "accent": "ukrainian",
+      "languages": ["uk", "ru"],
+      "description": "Ukrainian female voice"
+    },
+    {
+      "id": 68,
+      "name": "Giorgi",
+      "gender": "male",
+      "age": "adult",
+      "accent": "georgian",
+      "languages": ["ka", "ru"],
+      "description": "Georgian male voice"
+    },
+    {
+      "id": 69,
+      "name": "Tamar",
+      "gender": "female",
+      "age": "adult",
+      "accent": "georgian",
+      "languages": ["ka", "ru"],
+      "description": "Georgian female voice"
+    },
+    {
+      "id": 70,
+      "name": "Armen",
+      "gender": "male",
+      "age": "adult",
+      "accent": "armenian",
+      "languages": ["hy", "ru"],
+      "description": "Armenian male voice"
+    },
+    {
+      "id": 71,
+      "name": "Anahit",
+      "gender": "female",
+      "age": "adult",
+      "accent": "armenian",
+      "languages": ["hy", "ru"],
+      "description": "Armenian female voice"
+    },
+    {
+      "id": 72,
+      "name": "Hasan",
+      "gender": "male",
+      "age": "adult",
+      "accent": "turkish",
+      "languages": ["tr", "en"],
+      "description": "Turkish male voice"
+    },
+    {
+      "id": 73,
+      "name": "Zeynep",
+      "gender": "female",
+      "age": "adult",
+      "accent": "turkish",
+      "languages": ["tr", "en"],
+      "description": "Turkish female voice"
+    },
+    {
+      "id": 74,
+      "name": "Amir",
+      "gender": "male",
+      "age": "adult",
+      "accent": "persian",
+      "languages": ["fa", "en"],
+      "description": "Persian male voice"
+    },
+    {
+      "id": 75,
+      "name": "Parisa",
+      "gender": "female",
+      "age": "adult",
+      "accent": "persian",
+      "languages": ["fa", "en"],
+      "description": "Persian female voice"
+    },
+    {
+      "id": 76,
+      "name": "Karim",
+      "gender": "male",
+      "age": "adult",
+      "accent": "urdu",
+      "languages": ["ur", "en"],
+      "description": "Urdu male voice from Pakistan"
+    },
+    {
+      "id": 77,
+      "name": "Ayesha",
+      "gender": "female",
+      "age": "adult",
+      "accent": "urdu",
+      "languages": ["ur", "en"],
+      "description": "Urdu female voice from Pakistan"
+    },
+    {
+      "id": 78,
+      "name": "Somchai",
+      "gender": "male",
+      "age": "adult",
+      "accent": "laotian",
+      "languages": ["lo", "en"],
+      "description": "Laotian male voice"
+    },
+    {
+      "id": 79,
+      "name": "Chanida",
+      "gender": "female",
+      "age": "adult",
+      "accent": "laotian",
+      "languages": ["lo", "en"],
+      "description": "Laotian female voice"
+    },
+    {
+      "id": 80,
+      "name": "Sokha",
+      "gender": "male",
+      "age": "adult",
+      "accent": "khmer",
+      "languages": ["km", "en"],
+      "description": "Khmer/Cambodian male voice"
+    },
+    {
+      "id": 81,
+      "name": "Sreynit",
+      "gender": "female",
+      "age": "adult",
+      "accent": "khmer",
+      "languages": ["km", "en"],
+      "description": "Khmer/Cambodian female voice"
+    },
+    {
+      "id": 82,
+      "name": "Budi",
+      "gender": "male",
+      "age": "adult",
+      "accent": "indonesian",
+      "languages": ["id", "en"],
+      "description": "Indonesian male voice"
+    },
+    {
+      "id": 83,
+      "name": "Siti",
+      "gender": "female",
+      "age": "adult",
+      "accent": "indonesian",
+      "languages": ["id", "en"],
+      "description": "Indonesian female voice"
+    },
+    {
+      "id": 84,
+      "name": "Miguel",
+      "gender": "male",
+      "age": "senior",
+      "accent": "castilian",
+      "languages": ["es"],
+      "description": "Traditional Castilian Spanish"
+    },
+    {
+      "id": 85,
+      "name": "Antonia",
+      "gender": "female",
+      "age": "seniors",
+      "accent": "castilian",
+      "languages": ["es"],
+      "description": "Castilian Spanish female"
+    },
+    {
+      "id": 86,
+      "name": "Fabio",
+      "gender": "male",
+      "age": "young adult",
+      "accent": "portuguese_br",
+      "languages": ["pt"],
+      "description": "Young Brazilian Portuguese voice"
+    },
+    {
+      "id": 87,
+      "name": "Camila",
+      "gender": "female",
+      "age": "young adult",
+      "accent": "portuguese_br",
+      "languages": ["pt"],
+      "description": "Young Brazilian Portuguese female"
+    },
+    {
+      "id": 88,
+      "name": "Rafael",
+      "gender": "male",
+      "age": "adult",
+      "accent": "portuguese_pt",
+      "languages": ["pt"],
+      "description": "European Portuguese male"
+    },
+    {
+      "id": 89,
+      "name": "Joana",
+      "gender": "female",
+      "age": "adult",
+      "accent": "portuguese_pt",
+      "languages": ["pt"],
+      "description": "European Portuguese female"
+    },
+    {
+      "id": 90,
+      "name": "Giuseppe",
+      "gender": "male",
+      "age": "senior",
+      "accent": "italian_south",
+      "languages": ["it"],
+      "description": "Southern Italian accent"
+    },
+    {
+      "id": 91,
+      "name": "Lucia",
+      "gender": "female",
+      "age": "adult",
+      "accent": "italian_south",
+      "languages": ["it"],
+      "description": "Southern Italian female"
+    },
+    {
+      "id": 92,
+      "name": "Jean-Baptiste",
+      "gender": "male",
+      "age": "senior",
+      "accent": "french_elder",
+      "languages": ["fr"],
+      "description": "Elderly French with sophistication"
+    },
+    {
+      "id": 93,
+      "name": "Francoise",
+      "gender": "female",
+      "age": "elder",
+      "accent": "french_elder",
+      "languages": ["fr"],
+      "description": "Elegant elderly French lady"
+    },
+    {
+      "id": 94,
+      "name": "Wolfgang",
+      "gender": "male",
+      "age": "senior",
+      "accent": "german_formal",
+      "languages": ["de"],
+      "description": "Traditional formal German"
+    },
+    {
+      "id": 95,
+      "name": "Helga",
+      "gender": "female",
+      "age": "senior",
+      "accent": "german_formal",
+      "languages": ["de"],
+      "description": "Formal German female"
+    },
+    {
+      "id": 96,
+      "name": "Takeshi",
+      "gender": "male",
+      "age": "senior",
+      "accent": "japanese_formal",
+      "languages": ["ja"],
+      "description": "Formal Japanese elder"
+    },
+    {
+      "id": 97,
+      "name": "Sakura",
+      "gender": "female",
+      "age": "elder",
+      "accent": "japanese_formal",
+      "languages": ["ja"],
+      "description": "Refined elderly Japanese lady"
+    },
+    {
+      "id": 98,
+      "name": "Wang",
+      "gender": "male",
+      "age": "senior",
+      "accent": "mandarin_formal",
+      "languages": ["zh"],
+      "description": "Formal Mandarin speaker"
+    },
+    {
+      "id": 99,
+      "name": "Li-Na",
+      "gender": "female",
+      "age": "elder",
+      "accent": "mandarin_formal",
+      "languages": ["zh"],
+      "description": "Refined Mandarin female elder"
+    },
+    {
+      "id": 100,
+      "name": "Vladimir",
+      "gender": "male",
+      "age": "senior",
+      "accent": "russian_formal",
+      "languages": ["ru"],
+      "description": "Formal distinguished Russian"
+    },
+    {
+      "id": 101,
+      "name": "Olga",
+      "gender": "female",
+      "age": "elder",
+      "accent": "russian_formal",
+      "languages": ["ru"],
+      "description": "Dignified elderly Russian lady"
+    }
+  ],
+  "languages": {
+    "en": "English",
+    "es": "Spanish",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "pt": "Portuguese",
+    "ru": "Russian",
+    "ja": "Japanese",
+    "zh": "Mandarin Chinese",
+    "ko": "Korean",
+    "hi": "Hindi",
+    "ar": "Arabic",
+    "th": "Thai",
+    "vi": "Vietnamese",
+    "id": "Indonesian",
+    "pl": "Polish",
+    "uk": "Ukrainian",
+    "he": "Hebrew",
+    "tr": "Turkish",
+    "fa": "Persian",
+    "ur": "Urdu",
+    "no": "Norwegian",
+    "sv": "Swedish",
+    "da": "Danish",
+    "nl": "Dutch",
+    "cs": "Czech",
+    "hu": "Hungarian",
+    "ro": "Romanian",
+    "el": "Greek",
+    "ka": "Georgian",
+    "hy": "Armenian",
+    "lo": "Laotian",
+    "km": "Khmer"
+  }
+}
