@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voxora</title><link rel="icon" href="data:,">
+<title>Voxora: text to speech in 32 languages</title><meta name="description" content="Turn text into natural speech with 101 voices in 32 languages, and download it as an MP3."><link rel="icon" href="data:,">
 <script>document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>
 <style>
 :root{--side:#f3ece9;--bg:#fbf8f6;--card:#fff;--ink:#241b2f;--soft:#6b6178;--line:#e5dcd9;--hover:#f7f0ed;--accent:#c93f1f;--accent2:#a8326e;--tint:#fde9e2;--on:#fff;--bad:#b3261e;--glow:#c93f1f33;color-scheme:light}
@@ -65,6 +65,7 @@ time{font-variant-numeric:tabular-nums;color:var(--soft)}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:380px}dialog::backdrop{background:#0009}dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}dialog p{margin:0;font-size:16px}dialog .go{padding:8px 18px;font-size:14px;border-radius:10px}
 ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
 @media(max-width:760px){body{grid-template-columns:64px minmax(0,1fr)}aside span,.brand span{display:none}.brand{padding-left:0}#make,.clone{grid-template-columns:minmax(0,1fr);height:auto}.set{grid-template-columns:1fr 1fr}#people{height:300px;flex:none}footer .t{width:80px}}
+@media(max-width:560px){body{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);height:100dvh}main{order:0;padding:16px}footer{order:1;padding:8px 14px;gap:10px}footer .t{width:64px}footer time{display:none}aside{order:2;flex-direction:row;padding:6px 10px;justify-content:space-around}.brand,aside .grow{display:none}#make{min-height:0}.paper{min-height:260px}h1{font-size:23px}.rec{flex-wrap:wrap}.rec>.grow{flex-basis:60%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,15 +113,33 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <footer id="player" hidden><button class="round" id="toggle"></button><div class="t"><strong id="pName"></strong><br><span class="soft" id="pSub"></span></div><time id="now">0:00</time><div class="wave"><canvas id="wave"></canvas><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position"></div><time id="len">0:00</time><button id="pSave">Save as…</button></footer>
 <dialog id="ask"><p id="askText"></p><div><button id="askNo">Cancel</button><button class="go" id="askYes">Delete</button></div></dialog>
 <script>
-const $=id=>document.getElementById(id);let people=[],langs={},clones=[],pick=null,playing=null,busyPreview=null;
+const $=id=>document.getElementById(id);let WEB=false,maxText=1e5,people=[],langs={},clones=[],pick=null,playing=null,busyPreview=null;
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const cap=s=>s.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()),clock=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',STOP='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
-async function api(path,opt){let r;try{r=await fetch(path,opt)}catch{throw Error('The app has stopped working. Close it and open it again.')}
+async function api(path,opt){let r;try{r=await fetch(path,opt)}catch{throw Error(WEB?'The website could not be reached. Check your internet connection.':'The app has stopped working. Close it and open it again.')}
  const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||(d.detail?'Check the values you entered.':'Something went wrong.'));return d}
 const form=o=>{const f=new FormData;for(const k in o)f.append(k,o[k]);return f};
 const say=(id,t,bad)=>{$(id).textContent=t;$(id).className=bad?'bad':''};
 const ask=t=>new Promise(ok=>{$('askText').textContent=t;$('askYes').onclick=()=>{ok(true);$('ask').close()};$('askNo').onclick=()=>$('ask').close();$('ask').onclose=()=>ok(false);$('ask').showModal()});
+
+// ---- where speech is made and kept. Desktop: files on this computer. Web: only in the visitor's own browser.
+const urls=new Map,srcOf=f=>WEB?urls.get(f):'/audio/'+encodeURIComponent(f);
+const db=(mode,run)=>new Promise((ok,no)=>{const o=indexedDB.open('voxora',1);o.onupgradeneeded=()=>o.result.createObjectStore('recordings',{keyPath:'file'});o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const t=o.result.transaction('recordings',mode),r=run(t.objectStore('recordings'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
+const url=i=>{if(!urls.has(i.file))urls.set(i.file,URL.createObjectURL(i.blob));return i};
+const listAll=async()=>WEB?(await db('readonly',s=>s.getAll())).sort((a,b)=>b.at<a.at?-1:1).map(url):(await api('/history')).items;
+const removeOne=async f=>{if(!WEB)return api('/audio/'+encodeURIComponent(f),{method:'DELETE'});await db('readwrite',s=>s.delete(f));URL.revokeObjectURL(urls.get(f));urls.delete(f)};
+function split(t,size=900){const out=[];while(t.length>size){const w=t.slice(0,size),ends=[...w.matchAll(/[.!?\u2026\u061f\u06d4\u0964]+["')\u201d\u00bb]*\s|[\u3002\uff01\uff1f]|\n/g)].map(m=>m.index+m[0].length),e=ends.at(-1);
+ let c=e>size/3?e:w.lastIndexOf(' ')+1||size;if(/[\ud800-\udbff]/.test(t[c-1]))c--;out.push(t.slice(0,c));t=t.slice(c)}out.push(t);return out.filter(p=>/[\p{L}\p{N}]/u.test(p))}
+async function speakPart(o,tries){for(let n=1;;n++){let r,e;try{r=await fetch('/speak',{method:'POST',body:form(o)})}catch{e='The website could not be reached. Check your internet connection.'}
+ if(r?.ok)return{blob:await r.blob(),voice:r.headers.get('x-voice'),changed:r.headers.get('x-changed')==='1'};
+ if(r)e=(await r.json().catch(()=>({}))).error||'The website had a problem. Try again in a moment.';if(n>=tries||r?.status===400||r?.status===422)throw Error(e);await new Promise(f=>setTimeout(f,r?.status===429?15000:1500*n))}}
+async function makeWeb(o,step){const text=o.text.trim(),parts=split(text);if(!parts.length)throw Error('Type some text first.');if(text.length>maxText)throw Error(`The text is too long. The limit is ${maxText.toLocaleString()} characters.`);
+ const base={...o};delete base.job;step(0,parts.length);const first=await speakPart({...base,text:parts[0]},2),out=[first.blob];let next=1,done=1;step(done,parts.length);
+ await Promise.all([1,2,3].map(async()=>{while(next<parts.length){const i=next++;try{out[i]=(await speakPart({...base,text:parts[i],voice:first.voice},4)).blob}catch(e){next=parts.length;throw e}step(++done,parts.length)}}));
+ const blob=new Blob(out,{type:'audio/mpeg'}),at=new Date().toISOString(),i={file:`${pick.name}_${o.language}_${at.replace(/\D/g,'').slice(0,17)}.mp3`,name:pick.name,language:langs[o.language],text:text.slice(0,140),bytes:blob.size,at,blob};url(i);
+ i.note=first.changed?`${cap(pick.name)}'s usual ${i.language} voice did not respond, so another one was used.`:'';try{await db('readwrite',s=>s.put(i))}catch{i.note='This browser could not keep a copy, so save the file now if you need it.'}return i}
 
 // ---- one player for everything
 const sound=new Audio;
@@ -139,9 +158,9 @@ function icons(){const on=!sound.paused;$('toggle').innerHTML=on?STOP:PLAY;$('to
 for(const e of['play','pause','ended','emptied'])sound.addEventListener(e,icons);
 sound.ontimeupdate=sound.ondurationchange=()=>{$('now').textContent=clock(sound.currentTime);$('len').textContent=clock(sound.duration);if(!$('seek').matches(':active'))$('seek').value=sound.duration?sound.currentTime/sound.duration*1000:0;draw()};
 $('seek').oninput=()=>{if(sound.duration)sound.currentTime=$('seek').value/1000*sound.duration};$('toggle').onclick=()=>sound.paused?sound.play():sound.pause();
-const playItem=i=>play(i.file,'/audio/'+encodeURIComponent(i.file),cap(i.name),i.language,i.file);
+const playItem=i=>play(i.file,srcOf(i.file),cap(i.name),i.language,i.file);
 async function save(file){if(window.pywebview?.api){try{const p=await pywebview.api.save(file);if(p)say('msg','Saved to '+p);return p}catch{return ask('The file could not be saved there. Choose another folder.')}}
- el('a',{href:'/audio/'+encodeURIComponent(file)+'?download=true'}).click()}
+ el('a',{href:srcOf(file)+(WEB?'':'?download=true'),download:file}).click()}
 $('pSave').onclick=()=>save(playing.file);
 async function preview(p){const key='p'+p.id;if(playing?.key===key)return play(key);if(busyPreview)return;busyPreview=key;say('msg',`Getting a sample of ${cap(p.name)}…`);
  try{const r=await fetch('/preview/'+p.id);if(!r.ok)throw Error((await r.json()).error);await play(key,URL.createObjectURL(await r.blob()),cap(p.name),'Voice sample');say('msg','')}catch(x){say('msg',x.message||'The sample could not be played.',true)}finally{busyPreview=null}}
@@ -170,26 +189,26 @@ const typed=()=>{$('count').textContent=$('text').value.length.toLocaleString()+
 for(const[t,x]of[['A greeting','Hello and welcome! I am so glad you are here today.'],['A short story','The rain had stopped just before dawn. Mina opened the old window, and somewhere below, a radio began to play a song she had almost forgotten.'],['اردو','السلام علیکم! آج موسم بہت اچھا ہے۔'],['हिन्दी','नमस्ते! आपका दिन शुभ हो।']])$('tries').append(el('button',{type:'button',textContent:t,onclick(){$('text').value=x;typed();$('text').focus()}}));
 $('text').oninput=typed;
 $('clear').onclick=()=>{$('text').value='';typed();$('text').focus()};$('open').onclick=()=>$('file').click();
-$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;if(f.size>1e6)return say('msg','That file is too large. The limit is 100,000 characters.',true);
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;if(f.size>1e6)return say('msg','That file is too large. The limit is '+maxText.toLocaleString()+' characters.',true);
  const b=await f.arrayBuffer(),h=new Uint8Array(b.slice(0,2));let t;if(h[0]===255&&h[1]===254)t=new TextDecoder('utf-16le').decode(b);else try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
  if(t.includes('\0'))return say('msg','That is not a plain text file.',true);$('text').value=t;typed()};
 $('form').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;if(!pick)return say('msg','Choose a voice.',true);$('go').disabled=true;say('msg','Creating speech…');$('prog').removeAttribute('value');$('prog').hidden=false;
- const job=Date.now()+'-'+Math.random().toString(36).slice(2),timer=setInterval(async()=>{const p=await api('/progress/'+job).catch(()=>null);if(p?.total>1&&$('go').disabled){$('prog').max=p.total;$('prog').value=p.done;say('msg',`Creating speech: part ${p.done} of ${p.total} done`)}},1000);
+ const job=Date.now()+'-'+Math.random().toString(36).slice(2),step=(done,total)=>{if(total>1&&$('go').disabled){$('prog').max=total;$('prog').value=done;say('msg',`Creating speech: part ${done} of ${total} done`)}},timer=WEB?0:setInterval(async()=>{const p=await api('/progress/'+job).catch(()=>null);if(p)step(p.done,p.total)},1000);
  try{const o={job,text:$('text').value,language:$('language').value,rate:$('rate').value,pitch:$('pitch').value,volume:$('volume').value};pick.languages?o.character_id=pick.id:o.clone=pick.id;
-  const i=await api('/generate',{method:'POST',body:form(o)});say('msg',`Done. ${i.note||'It is also in Recordings.'}`);playItem(i).catch(()=>{});if(!$('past').hidden)past()}
+  const i=WEB?await makeWeb(o,step):await api('/generate',{method:'POST',body:form(o)});say('msg',`Done. ${i.note||'It is also in Recordings.'}`);playItem(i).catch(()=>{});if(!$('past').hidden)past()}
  catch(x){say('msg',x.message,true)}finally{clearInterval(timer);$('go').disabled=false;$('prog').hidden=true}};
 addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'&&!$('make').hidden)$('form').requestSubmit()});
 
 // ---- recordings
-async function past(){const box=$('history');try{const{items}=await api('/history');box.replaceChildren(...items.map(i=>{const b=el('button',{className:'round'});b.dataset.key=i.file;b.setAttribute('aria-label','Play');b.onclick=()=>playItem(i);
-  const s=el('button',{textContent:'Save as…'});s.onclick=()=>save(i.file);const d=el('button',{textContent:'Delete'});
-  d.onclick=async()=>{if(!await ask('Delete this recording? This cannot be undone.'))return;if(playing?.file===i.file){sound.pause();sound.removeAttribute('src');sound.load();playing=null;$('player').hidden=true}try{await api('/audio/'+encodeURIComponent(i.file),{method:'DELETE'});past()}catch(x){ask(x.message)}};
+async function past(){const box=$('history');try{const items=await listAll();box.replaceChildren(...items.map(i=>{const b=el('button',{className:'round'});b.dataset.key=i.file;b.setAttribute('aria-label','Play');b.onclick=()=>playItem(i);
+  const s=el('button',{textContent:WEB?'Download':'Save as…'});s.onclick=()=>save(i.file);const d=el('button',{textContent:'Delete'});
+  d.onclick=async()=>{if(!await ask('Delete this recording? This cannot be undone.'))return;if(playing?.file===i.file){sound.pause();sound.removeAttribute('src');sound.load();playing=null;$('player').hidden=true}try{await removeOne(i.file);past()}catch(x){ask(x.message)}};
   return el('div',{className:'rec'},b,el('div',{className:'grow'},el('p',{},el('strong',{textContent:cap(i.name)}),el('span',{className:'soft',textContent:` · ${i.language} · ${new Date(i.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}`})),el('p',{textContent:i.text,dir:'auto',style:'text-align:left'})),s,d)}));
-  if(!items.length)box.append(el('div',{className:'empty',textContent:'Nothing here yet. Speech you create is kept here.'}));icons()}catch(x){box.textContent=x.message}}
+  if(!items.length)box.append(el('div',{className:'empty',textContent:WEB?'Nothing here yet. Speech you create is kept in this browser, and only you can see it.':'Nothing here yet. Speech you create is kept here.'}));icons()}catch(x){box.textContent=x.message}}
 $('folder').onclick=()=>pywebview.api.open_folder();$('folder').hidden=true;const native=()=>$('folder').hidden=false;window.pywebview?.api?native():addEventListener('pywebviewready',native);
 
 // ---- cloning
-async function loadClones(){const s=await api('/status');$('keyForm').hidden=s.cloning_ready;$('cloneForm').hidden=!s.cloning_ready;clones=(await api('/clones')).items;
+async function loadClones(){if(WEB)return list();const s=await api('/status');$('keyForm').hidden=s.cloning_ready;$('cloneForm').hidden=!s.cloning_ready;clones=(await api('/clones')).items;
  $('clones').replaceChildren(...clones.map(c=>{const b=el('button',{textContent:'Delete'});b.onclick=async()=>{if(!await ask(`Delete ${c.name} here and at ElevenLabs?`))return;try{await api('/clones/'+c.id,{method:'DELETE'});if(pick?.id===c.id)pick=people[0];loadClones()}catch(x){say('cloneMsg',x.message,true)}};return el('div',{className:'rec'},el('strong',{className:'grow',textContent:c.name}),b)}));
  if(!clones.length)$('clones').append(el('div',{className:'soft',textContent:'None yet. New ones also appear at the top of the voice list.'}));list()}
 const send=(busy,path,data,done)=>async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;say('cloneMsg',busy);try{await api(path,{method:'POST',body:form(data())});e.target.reset();say('cloneMsg',done);await loadClones()}catch(x){say('cloneMsg',x.message,true)}finally{b.disabled=false}};
@@ -201,7 +220,7 @@ const tabs=[...document.querySelectorAll('[data-tab]')];tabs.forEach(b=>b.onclic
 const themed=()=>$('themeName').textContent=document.documentElement.dataset.theme==='dark'?'Light mode':'Dark mode';$('theme').onclick=()=>{localStorage.theme=document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';themed();draw()};themed();
 for(const k of['rate','pitch','volume']){$(k).oninput=()=>$(k+'Out').value=($(k).value>0?'+':'')+$(k).value+$(k).dataset.unit;$(k).ondblclick=()=>{$(k).value=0;$(k).oninput()};$(k).title='Double-click to reset'}
 for(const k of['search','gender','speaks'])$(k).oninput=list;
-(async()=>{try{people=(await api('/characters')).characters;for(const l of(await api('/languages')).languages)langs[l.code]=l.name;
+(async()=>{try{const st=await api('/status');WEB=!!st.web;maxText=st.max_text;document.querySelector('[data-tab=clone]').hidden=WEB;if(WEB)$('pSave').textContent='Download';people=(await api('/characters')).characters;for(const l of(await api('/languages')).languages)langs[l.code]=l.name;
  const opt=c=>el('option',{value:c,textContent:langs[c]});$('language').append(...Object.keys(langs).map(opt));$('speaks').append(...Object.keys(langs).filter(c=>people.some(p=>p.languages[0]===c)).map(opt));
  pick=people[0];await loadClones();$('text').focus()}catch(x){say('msg',x.message,true)}})();
 </script></body></html>

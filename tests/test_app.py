@@ -39,10 +39,10 @@ import httpx
 import imageio_ffmpeg
 import uvicorn
 
-import main
+import local_app
 import voices
 
-server = uvicorn.Server(uvicorn.Config(main.app, port=0, log_level="error"))
+server = uvicorn.Server(uvicorn.Config(local_app.app, port=0, log_level="error"))
 threading.Thread(target=server.run, daemon=True).start()
 while not server.started:
     pass
@@ -78,7 +78,7 @@ class Voices(unittest.TestCase):
 class Splitting(unittest.TestCase):
     def test_nothing_is_lost(self):
         for text in ("A sentence here. " * 400, "x" * 5000, "\u4f60\u597d\u5417\u3002" * 900, "word " * 1500, "Line\n" * 900, "short"):
-            parts = main.split_text(text)
+            parts = local_app.split_text(text)
             self.assertEqual("".join(parts), text)
             self.assertLessEqual(max(map(len, parts)), 900)
 

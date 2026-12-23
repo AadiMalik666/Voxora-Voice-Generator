@@ -27,9 +27,9 @@ class Api:
     def save(self, name):
         """Asks where to save a recording. Returns the path, or None if the user cancelled."""
         import webview
-        import main
+        import local_app
 
-        source = main.recorded(name)
+        source = local_app.recorded(name)
         chosen = self._window.create_file_dialog(webview.FileDialog.SAVE, save_filename=name, file_types=("MP3 audio (*.mp3)",))
         if not chosen:
             return None
@@ -43,7 +43,7 @@ class Api:
 
 def start_server():
     import uvicorn
-    import main
+    import local_app
 
     sock = socket.socket()
     try:
@@ -52,7 +52,7 @@ def start_server():
         sock.close()
         sock = socket.socket()
         sock.bind(("127.0.0.1", 0))
-    server = uvicorn.Server(uvicorn.Config(main.app, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(local_app.app, log_level="warning"))
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
     while not server.started:
