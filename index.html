@@ -130,14 +130,15 @@ const db=(mode,run)=>new Promise((ok,no)=>{const o=indexedDB.open('voxora',1);o.
 const url=i=>{if(!urls.has(i.file))urls.set(i.file,URL.createObjectURL(i.blob));return i};
 const listAll=async()=>WEB?(await db('readonly',s=>s.getAll())).sort((a,b)=>b.at<a.at?-1:1).map(url):(await api('/history')).items;
 const removeOne=async f=>{if(!WEB)return api('/audio/'+encodeURIComponent(f),{method:'DELETE'});await db('readwrite',s=>s.delete(f));URL.revokeObjectURL(urls.get(f));urls.delete(f)};
-function split(t,size=900){const out=[];while(t.length>size){const w=t.slice(0,size),ends=[...w.matchAll(/[.!?\u2026\u061f\u06d4\u0964]+["')\u201d\u00bb]*\s|[\u3002\uff01\uff1f]|\n/g)].map(m=>m.index+m[0].length),e=ends.at(-1);
+// Speech reaches the web server slowly, so the web version uses small parts and makes six at a time.
+function split(t,size=240){const out=[];while(t.length>size){const w=t.slice(0,size),ends=[...w.matchAll(/[.!?\u2026\u061f\u06d4\u0964]+["')\u201d\u00bb]*\s|[\u3002\uff01\uff1f]|\n/g)].map(m=>m.index+m[0].length),e=ends.at(-1);
  let c=e>size/3?e:w.lastIndexOf(' ')+1||size;if(/[\ud800-\udbff]/.test(t[c-1]))c--;out.push(t.slice(0,c));t=t.slice(c)}out.push(t);return out.filter(p=>/[\p{L}\p{N}]/u.test(p))}
-async function speakPart(o,tries){for(let n=1;;n++){let r,e;try{r=await fetch('/speak',{method:'POST',body:form(o)})}catch{e='The website could not be reached. Check your internet connection.'}
- if(r?.ok)return{blob:await r.blob(),voice:r.headers.get('x-voice'),changed:r.headers.get('x-changed')==='1'};
+async function speakPart(o,tries){for(let n=1;;n++){let r,e;try{r=await fetch('/speak',{method:'POST',body:form(o),signal:AbortSignal.timeout(45000)})}catch(x){r=0;e=x.name==='TimeoutError'?'The voice service is too slow right now. Try again in a moment.':'The website could not be reached. Check your internet connection.'}
+ if(r?.ok)try{return{blob:await r.blob(),voice:r.headers.get('x-voice'),changed:r.headers.get('x-changed')==='1'}}catch{r=0;e='The connection broke while the speech was arriving. Try again.'}
  if(r)e=(await r.json().catch(()=>({}))).error||'The website had a problem. Try again in a moment.';if(n>=tries||r?.status===400||r?.status===422)throw Error(e);await new Promise(f=>setTimeout(f,r?.status===429?15000:1500*n))}}
 async function makeWeb(o,step){const text=o.text.trim(),parts=split(text);if(!parts.length)throw Error('Type some text first.');if(text.length>maxText)throw Error(`The text is too long. The limit is ${maxText.toLocaleString()} characters.`);
  const base={...o};delete base.job;step(0,parts.length);const first=await speakPart({...base,text:parts[0]},2),out=[first.blob];let next=1,done=1;step(done,parts.length);
- await Promise.all([1,2,3].map(async()=>{while(next<parts.length){const i=next++;try{out[i]=(await speakPart({...base,text:parts[i],voice:first.voice},4)).blob}catch(e){next=parts.length;throw e}step(++done,parts.length)}}));
+ await Promise.all([1,2,3,4,5,6].map(async()=>{while(next<parts.length){const i=next++;try{out[i]=(await speakPart({...base,text:parts[i],voice:first.voice},4)).blob}catch(e){next=parts.length;throw e}step(++done,parts.length)}}));
  const blob=new Blob(out,{type:'audio/mpeg'}),at=new Date().toISOString(),i={file:`${pick.name}_${o.language}_${at.replace(/\D/g,'').slice(0,17)}.mp3`,name:pick.name,language:langs[o.language],text:text.slice(0,140),bytes:blob.size,at,blob};url(i);
  i.note=first.changed?`${cap(pick.name)}'s usual ${i.language} voice did not respond, so another one was used.`:'';try{await db('readwrite',s=>s.put(i))}catch{i.note='This browser could not keep a copy, so save the file now if you need it.'}return i}
 

@@ -33,7 +33,7 @@ async def _once(text, voice, settings):
     try:
         while True:
             # A refused voice stays silent for about 14 seconds. Working ones start within a few, so do not wait that long.
-            chunk = await asyncio.wait_for(anext(stream), 60 if data else 8)
+            chunk = await asyncio.wait_for(anext(stream), 15 if data else 8)
             if chunk["type"] == "audio":
                 data += chunk["data"]
     except StopAsyncIteration:

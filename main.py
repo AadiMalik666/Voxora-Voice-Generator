@@ -18,7 +18,7 @@ from voices import BY_ID, CHARACTERS, LANGUAGES, SAMPLES, voice_for
 ROOT = Path(__file__).resolve().parent
 MAX_TEXT = 20_000  # checked in the page, which sends the text in parts
 MAX_PART = 1_000
-PER_MINUTE = 60  # requests for speech from one visitor
+PER_MINUTE = 90  # requests for speech from one visitor
 recent = defaultdict(deque)
 
 app = FastAPI(title="Voxora", docs_url=None, redoc_url=None, openapi_url=None)
