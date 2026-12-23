@@ -1,0 +1,11 @@
+About Voxora
+What Voxora is, how it turns text into speech, what it can't do, and who built it.
+<div class="wrap page doc"><article><h1>About Voxora</h1>
+<p class="lead">Voxora makes text to speech simple: write, choose a character, download the audio.</p>
+<h2>How it works</h2>
+<ol><li>Your browser cuts the text into short parts at the ends of sentences.</li><li>A small Python server, built with FastAPI, matches your character to a real voice, pitch and speed.</li><li>Microsoft's online neural voices speak each part. Voxora reaches them with the open-source <a href="https://github.com/rany2/edge-tts">edge-tts</a> library.</li><li>Your browser joins the parts into one MP3 and keeps it on your device.</li></ol>
+<h2>What it can't do</h2>
+<ul><li>Voxora doesn't train its own voices. The characters are a way to choose and tune Microsoft's voices.</li><li>The connection to those voices is unofficial, so they could change or stop working.</li><li>Armenian isn't available, because there is no Armenian voice.</li></ul>
+<h2>Built with</h2><p>Python, FastAPI and edge-tts on the server, and plain HTML, CSS and JavaScript in the browser. The Windows app shows the same studio in its own window with pywebview. The code is open source under the MIT licence, and you can <a href="{{repo}}">read it on GitHub</a>.</p>
+<h2>Who built it</h2><p>Abdul Ahad Razaq, a computer science student at Bahria University, Islamabad, and web developer.</p>
+<div class="row"><a class="btn plain" href="https://portfolio-8bbu.vercel.app/">Portfolio</a><a class="btn plain" href="https://github.com/AadiMalik666">GitHub</a><a class="btn plain" href="https://www.linkedin.com/in/abdul-ahad-razaq-7697a5325">LinkedIn</a></div></article></div>

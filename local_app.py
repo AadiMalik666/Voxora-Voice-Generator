@@ -13,7 +13,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 
 import elevenlabs_service as eleven
-from speech import NoAudio, candidates, explain, speak_part, split_text
+from speech import NoAudio, candidates, explain, speak, split_text, with_backups
 from voices import BY_ID, CHARACTERS, LANGUAGES, SAMPLES, voice_for
 
 ROOT = Path(__file__).resolve().parent
@@ -101,30 +101,30 @@ async def edge_speak(text, target, language, voice, rate, pitch, volume, job):
     """Writes the MP3 and returns the voice that was really used."""
     parts = split_text(text)
     limit = asyncio.Semaphore(4)
+    names = candidates(voice, language)
 
-    async def make(part, name, tries):
+    async def make(part, plan):
         async with limit:
-            data = await speak_part(part, name, rate, pitch, volume, tries)
+            result = await speak(part, plan, rate, pitch, volume)
         if job in progress:
             progress[job]["done"] += 1
-        return data
+        return result
 
-    for name in candidates(voice, language):
+    while True:
         progress[job] = {"done": 0, "total": len(parts)}
         tasks = []
         try:
-            first = await make(parts[0], name, 2)  # finds out whether this voice works before starting the rest
-            tasks = [asyncio.create_task(make(p, name, 4)) for p in parts[1:]]
-            target.write_bytes(b"".join([first, *await asyncio.gather(*tasks)]))
-            return name
+            used, first = await make(parts[0], with_backups(names))  # finds a voice that works before starting the rest
+            tasks = [asyncio.create_task(make(p, [used] * 4)) for p in parts[1:]]
+            target.write_bytes(b"".join([first, *[data for _, data in await asyncio.gather(*tasks)]]))
+            return used
         except Exception as e:
-            last = e
             for t in tasks:
                 t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
-            if not isinstance(e, NoAudio):
-                break
-    raise explain(last)
+            if not tasks or not isinstance(e, NoAudio) or len(names) == 1:
+                raise explain(e)
+            names = [n for n in names if n != used]
 
 
 @app.get("/progress/{job}")

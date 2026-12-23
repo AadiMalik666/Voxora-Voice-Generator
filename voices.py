@@ -45,6 +45,7 @@ SAMPLES = {  # spoken when you listen to a voice before choosing it
     "id": "Halo! Beginilah suara saya.", "pl": "Cześć! Tak brzmi mój głos.", "uk": "Вітаю! Ось так звучить мій голос.", "he": "שלום! כך נשמע הקול שלי.", "tr": "Merhaba! Sesim böyle.",
     "fa": "سلام! صدای من این‌طور است.", "ur": "السلام علیکم! میری آواز ایسی ہے۔", "no": "Hei! Slik høres stemmen min ut.", "sv": "Hej! Så här låter min röst.", "cs": "Dobrý den! Takhle zní můj hlas.",
     "hu": "Üdvözlöm! Így szól a hangom.", "el": "Γεια σας! Έτσι ακούγεται η φωνή μου.", "ka": "გამარჯობა! ასე ჟღერს ჩემი ხმა.", "lo": "ສະບາຍດີ ນີ້ແມ່ນສຽງຂອງຂ້ອຍ", "km": "សួស្តី នេះជាសំឡេងរបស់ខ្ញុំ",
+    "da": "Hej! Sådan lyder min stemme.", "nl": "Hallo! Zo klinkt mijn stem.", "ro": "Bună! Așa sună vocea mea.", "vi": "Xin chào! Giọng của tôi nghe như thế này.",
 }
 
 

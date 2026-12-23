@@ -1,6 +1,7 @@
 """Run:  .venv\\Scripts\\python -m unittest discover tests      (needs internet: it creates real speech)"""
 import json
 import os
+import random
 import subprocess
 import sys
 import tempfile
@@ -86,15 +87,22 @@ class Splitting(unittest.TestCase):
 
 
 class Speech(unittest.TestCase):
-    def test_every_language_really_speaks(self):
+    def test_first_half_of_the_languages(self):
         self.assertEqual(set(SAY), set(voices.LANGUAGES))
+        self.check(list(SAY)[::2])
+
+    def test_second_half_of_the_languages(self):
+        self.check(list(SAY)[1::2])
+
+    def check(self, languages):
 
         def one(lang):
             c = next((c for c in voices.CHARACTERS if lang in c["languages"]), voices.CHARACTERS[0])
-            r = make(text=SAY[lang], language=lang, character_id=c["id"])
+            # the number makes the sentence new: common phrases work even when a voice does not
+            r = make(text=f"{SAY[lang]} {random.randint(1000, 9999)}", language=lang, character_id=c["id"])
             return lang, r.status_code, r.json()
-        with ThreadPoolExecutor(6) as pool:
-            for lang, code, d in pool.map(one, SAY):
+        with ThreadPoolExecutor(4) as pool:
+            for lang, code, d in pool.map(one, languages):
                 with self.subTest(lang):
                     self.assertEqual(code, 200, d)
                     self.assertGreater(d["bytes"], 5000)

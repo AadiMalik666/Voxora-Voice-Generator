@@ -27,15 +27,19 @@ def candidates(voice, language):
     return [voice, *backup_voices(voice, language)]
 
 
-async def _once(text, voice, settings):
+SLOW = 6  # seconds without sound before a second try starts alongside the first
+
+
+async def _once(text, voice, settings, started):
     data = bytearray()
     stream = edge_tts.Communicate(text, voice, **settings).stream()
     try:
         while True:
-            # A refused voice stays silent for about 14 seconds. Working ones start within a few, so do not wait that long.
-            chunk = await asyncio.wait_for(anext(stream), 15 if data else 8)
+            # Some voices need up to 15 seconds to begin. After that the service closes the connection itself.
+            chunk = await asyncio.wait_for(anext(stream), 15 if data else 20)
             if chunk["type"] == "audio":
                 data += chunk["data"]
+                started.set()
     except StopAsyncIteration:
         pass
     except asyncio.TimeoutError:
@@ -48,16 +52,36 @@ async def _once(text, voice, settings):
     return bytes(data)
 
 
-async def speak_part(text, voice, rate, pitch, volume, tries):
+async def speak(text, plan, rate, pitch, volume):
+    """Tries the voices in `plan` in order and returns (voice, MP3 data) of the first that finishes.
+
+    The next one starts when an earlier one failed, or has been silent for a while."""
     settings = {"rate": f"{rate:+d}%", "pitch": f"{pitch:+d}Hz", "volume": f"{volume:+d}%"}
-    for attempt in range(tries):
-        try:
-            return await asyncio.wait_for(_once(text, voice, settings), 150)
-        except Exception as e:  # network faults come in many types
-            error = e
-            if attempt + 1 < tries:
-                await asyncio.sleep(attempt + 1)
-    raise error
+    plan, started, running, error = list(plan), asyncio.Event(), {}, None
+    try:
+        while running or plan:
+            if plan and not started.is_set():
+                voice = plan.pop(0)
+                running[asyncio.create_task(_once(text, voice, settings, started))] = voice
+            done, _ = await asyncio.wait(running, timeout=SLOW if plan and not started.is_set() else None, return_when=asyncio.FIRST_COMPLETED)
+            for task in done:
+                voice = running.pop(task)
+                if not task.exception():
+                    return voice, task.result()
+                error = task.exception()
+                started.clear()
+                if plan and not running:
+                    await asyncio.sleep(1)
+        raise error
+    finally:
+        for task in running:
+            task.cancel()
+        await asyncio.gather(*running, return_exceptions=True)
+
+
+def with_backups(names):
+    """The usual voice gets two tries before its backups, and a last one after them."""
+    return [names[0], *names, names[0]] if len(names) > 1 else names * 4
 
 
 def explain(error):

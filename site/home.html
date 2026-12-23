@@ -1,0 +1,46 @@
+Voxora: turn text into speech in 32 languages
+Type a sentence, choose one of 101 voice characters, and download natural speech as an MP3. No account needed.
+<section class="hero"><div class="wrap">
+ <h1>Give your words a&nbsp;voice.</h1>
+ <p class="lead">Type something, choose who says it, and keep the MP3. There are 101 characters in 32 languages, and you don't need an account.</p>
+</div>
+<canvas id="bars" aria-hidden="true"></canvas>
+<div class="wrap"><form class="stage" id="try">
+ <label for="tryText">Try it now</label>
+ <textarea id="tryText" maxlength="240" rows="3">Hello! Welcome to Voxora. Type anything here, and I will say it for you.</textarea>
+ <div class="cast" id="cast" role="group" aria-label="Voice"></div>
+ <div class="row"><button class="btn big" id="tryGo">Speak</button><a id="tryGet" class="btn plain" hidden>Download MP3</a><button type="button" class="link" id="tryOpen">Continue in the studio</button><span class="soft" id="tryMsg" role="status"></span></div>
+</form></div></section>
+
+<section class="wrap block"><div class="split"><h2>Meet a few of the voices</h2><a href="/voices">See all 101 voices</a></div>
+ <div class="cards" id="featured"></div></section>
+
+<section class="band"><div class="wrap"><h2>Hear hello in 32 languages</h2><p class="soft">Choose a language to hear one of its voices.</p><div class="langs" id="langs"></div></div></section>
+
+<section class="wrap block"><h2>From text to MP3 in three steps</h2>
+ <ol class="steps"><li><h3>Write or paste</h3><p>Type your text or open a text file. Voxora recognises scripts such as Urdu, Hindi and Arabic, and sets the language for you.</p></li>
+ <li><h3>Choose a voice</h3><p>Listen to any character first. Then change the speed, pitch and volume until it fits.</p></li>
+ <li><h3>Listen and download</h3><p>Play the result in your browser and download it. Your recordings stay in that browser until you delete them.</p></li></ol></section>
+
+<section class="wrap block"><h2>What will you make?</h2><p class="soft">Each example opens in the studio, ready to change.</p>
+ <div class="uses">
+ <button data-voice="7" data-text="Deep below the ice, where sunlight has never reached, something is glowing. Tonight, we follow the scientists who went to find it."><h3>Video voice-over</h3><p>Deep below the ice, where sunlight has never reached…</p></button>
+ <button data-voice="6" data-text="Chapter three, summary. Plants make their own food using sunlight, water and carbon dioxide. This process is called photosynthesis. It happens mainly in the leaves."><h3>Study notes to listen to</h3><p>Plants make their own food using sunlight…</p></button>
+ <button data-voice="10" data-text="Buenos días. ¿Dónde está la estación de tren? Está a dos calles de aquí, a la derecha."><h3>Language practice</h3><p>Buenos días. ¿Dónde está la estación de tren?</p></button>
+ <button data-voice="77" data-text="توجہ فرمائیں۔ لائبریری آج شام پانچ بجے بند ہو جائے گی۔ شکریہ۔"><h3>Announcement</h3><p dir="rtl">توجہ فرمائیں۔ لائبریری آج شام پانچ بجے بند ہو جائے گی۔</p></button>
+ </div></section>
+
+<section class="wrap block"><h2>On the web or on your PC</h2>
+ <div class="table"><table><thead><tr><th></th><th scope="col">Website</th><th scope="col">Windows app</th></tr></thead><tbody>
+ <tr><th scope="row">Setup</th><td>None, works on phones too</td><td>Windows 10 or 11 with Python 3.10 or newer</td></tr>
+ <tr><th scope="row">Longest text</th><td>20,000 characters</td><td>100,000 characters</td></tr>
+ <tr><th scope="row">Recordings</th><td>Kept in your browser</td><td>Kept in a folder on your PC</td></tr>
+ <tr><th scope="row">Voice cloning</th><td>Not included</td><td>With your own paid ElevenLabs plan</td></tr>
+ <tr><th scope="row">Internet</th><td>Needed</td><td>Needed</td></tr></tbody></table></div>
+ <div class="row"><a class="btn" href="/studio">Open the studio</a><a class="btn plain" href="{{repo}}/archive/refs/heads/main.zip">Download for Windows (ZIP)</a><a href="/guide#windows">How to install it</a></div></section>
+
+<section class="wrap block faq"><h2>Common questions</h2>
+ <details><summary>Does it cost anything?</summary><p>No. The website and the app are free, and there is no account. Only voice cloning in the Windows app needs a paid service, ElevenLabs.</p></details>
+ <details><summary>Can other people hear my recordings?</summary><p>No. The website keeps them only in your own browser. To create speech, your text does pass through the web server and Microsoft's voice service. The <a href="/privacy">privacy page</a> explains this.</p></details>
+ <details><summary>Can I use the audio in my videos?</summary><p>The Voxora code is open source, but the voices belong to Microsoft and are reached through an unofficial route. For anything commercial, check Microsoft's terms or use their official Azure Speech service.</p></details>
+ <p><a href="/guide#questions">More questions and answers</a></p></section>

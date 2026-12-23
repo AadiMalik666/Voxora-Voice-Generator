@@ -39,9 +39,41 @@ class Web(unittest.TestCase):
         self.assertIn("s-maxage", web.get("/preview/77").headers["cache-control"])
         self.assertEqual(written, [])
 
+    def test_every_page_and_link_works(self):
+        import re
+
+        seen, todo = set(), ["/", "/robots.txt", "/sitemap.xml", "/og.png"]
+        anchors = []
+        while todo:
+            path = todo.pop()
+            if path in seen:
+                continue
+            seen.add(path)
+            r = web.get(path)
+            self.assertEqual(r.status_code, 200, path)
+            if "text/html" in r.headers["content-type"] and path != "/studio":
+                self.assertNotIn("{{", r.text, path)
+                self.assertEqual(r.text.count("<h1"), 1, path)
+                for link in re.findall(r'(?:href|src)="(/[^"]*)"', r.text):
+                    page, _, anchor = link.partition("#")
+                    todo.append(page.split("?")[0])
+                    if anchor:
+                        anchors.append((page, anchor))
+        for page, anchor in anchors:
+            self.assertIn(f'id="{anchor}"', web.get(page).text)
+        self.assertLessEqual({"/", "/studio", "/voices", "/guide", "/about", "/privacy"}, seen)
+        missing = web.get("/nope", headers={"accept": "text/html"})
+        self.assertEqual((missing.status_code, "Nothing to hear" in missing.text), (404, True))
+        self.assertEqual(web.get("/nope").json(), {"error": "Not Found"})
+
+    def test_every_language_has_a_hello(self):
+        self.assertEqual(set(main.LANGUAGES) - set(main.SAMPLES), set())
+        for language in ("nl", "vi"):  # no character is native in these
+            self.assertGreater(len(web.get("/hello/" + language).content), 5000)
+
     def test_private_things_are_not_there(self):
         self.assertTrue(web.get("/status").json()["web"])
-        for path in ("/history", "/clones", "/audio/x.mp3", "/.env", "/main.py", "/docs", "/openapi.json"):
+        for path in ("/history", "/clones", "/audio/x.mp3", "/.env", "/site/home.html", "/layout.html", "/main.py", "/docs", "/openapi.json"):
             self.assertEqual(web.get(path).status_code, 404, path)
         self.assertEqual(web.post("/key", data={"key": "x" * 20}).status_code, 404)
 

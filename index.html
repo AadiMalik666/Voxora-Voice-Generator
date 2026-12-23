@@ -72,6 +72,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 <body>
 <aside>
  <div class="brand"><svg viewBox="0 0 64 64"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#ff6a4d"/><stop offset="1" stop-color="#ffb35c"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M13 14v19M22.5 22v20M32 31v20M41.5 22v20M51 14v19" stroke="#2a0f07" stroke-width="6" stroke-linecap="round"/></svg><span>Voxora</span></div>
+ <button id="home" hidden aria-label="Home page" title="Home page"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home page</span></button>
  <button data-tab="make" aria-label="Create speech" title="Create speech" aria-current="page"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Create speech</span></button>
  <button data-tab="past" aria-label="Recordings" title="Recordings"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Recordings</span></button>
  <button data-tab="clone" aria-label="Clone a voice" title="Clone a voice"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/></svg><span>Clone a voice</span></button>
@@ -133,11 +134,11 @@ const removeOne=async f=>{if(!WEB)return api('/audio/'+encodeURIComponent(f),{me
 // Speech reaches the web server slowly, so the web version uses small parts and makes six at a time.
 function split(t,size=240){const out=[];while(t.length>size){const w=t.slice(0,size),ends=[...w.matchAll(/[.!?\u2026\u061f\u06d4\u0964]+["')\u201d\u00bb]*\s|[\u3002\uff01\uff1f]|\n/g)].map(m=>m.index+m[0].length),e=ends.at(-1);
  let c=e>size/3?e:w.lastIndexOf(' ')+1||size;if(/[\ud800-\udbff]/.test(t[c-1]))c--;out.push(t.slice(0,c));t=t.slice(c)}out.push(t);return out.filter(p=>/[\p{L}\p{N}]/u.test(p))}
-async function speakPart(o,tries){for(let n=1;;n++){let r,e;try{r=await fetch('/speak',{method:'POST',body:form(o),signal:AbortSignal.timeout(45000)})}catch(x){r=0;e=x.name==='TimeoutError'?'The voice service is too slow right now. Try again in a moment.':'The website could not be reached. Check your internet connection.'}
+async function speakPart(o,tries){for(let n=1;;n++){let r,e;try{r=await fetch('/speak',{method:'POST',body:form(o),signal:AbortSignal.timeout(110000)})}catch(x){r=0;e=x.name==='TimeoutError'?'The voice service is too slow right now. Try again in a moment.':'The website could not be reached. Check your internet connection.'}
  if(r?.ok)try{return{blob:await r.blob(),voice:r.headers.get('x-voice'),changed:r.headers.get('x-changed')==='1'}}catch{r=0;e='The connection broke while the speech was arriving. Try again.'}
  if(r)e=(await r.json().catch(()=>({}))).error||'The website had a problem. Try again in a moment.';if(n>=tries||r?.status===400||r?.status===422)throw Error(e);await new Promise(f=>setTimeout(f,r?.status===429?15000:1500*n))}}
 async function makeWeb(o,step){const text=o.text.trim(),parts=split(text);if(!parts.length)throw Error('Type some text first.');if(text.length>maxText)throw Error(`The text is too long. The limit is ${maxText.toLocaleString()} characters.`);
- const base={...o};delete base.job;step(0,parts.length);const first=await speakPart({...base,text:parts[0]},2),out=[first.blob];let next=1,done=1;step(done,parts.length);
+ const base={...o};delete base.job;step(0,parts.length);const first=await speakPart({...base,text:parts[0]},1),out=[first.blob];let next=1,done=1;step(done,parts.length);
  await Promise.all([1,2,3,4,5,6].map(async()=>{while(next<parts.length){const i=next++;try{out[i]=(await speakPart({...base,text:parts[i],voice:first.voice},4)).blob}catch(e){next=parts.length;throw e}step(++done,parts.length)}}));
  const blob=new Blob(out,{type:'audio/mpeg'}),at=new Date().toISOString(),i={file:`${pick.name}_${o.language}_${at.replace(/\D/g,'').slice(0,17)}.mp3`,name:pick.name,language:langs[o.language],text:text.slice(0,140),bytes:blob.size,at,blob};url(i);
  i.note=first.changed?`${cap(pick.name)}'s usual ${i.language} voice did not respond, so another one was used.`:'';try{await db('readwrite',s=>s.put(i))}catch{i.note='This browser could not keep a copy, so save the file now if you need it.'}return i}
@@ -193,11 +194,11 @@ $('clear').onclick=()=>{$('text').value='';typed();$('text').focus()};$('open').
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;if(f.size>1e6)return say('msg','That file is too large. The limit is '+maxText.toLocaleString()+' characters.',true);
  const b=await f.arrayBuffer(),h=new Uint8Array(b.slice(0,2));let t;if(h[0]===255&&h[1]===254)t=new TextDecoder('utf-16le').decode(b);else try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
  if(t.includes('\0'))return say('msg','That is not a plain text file.',true);$('text').value=t;typed()};
-$('form').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;if(!pick)return say('msg','Choose a voice.',true);$('go').disabled=true;say('msg','Creating speech…');$('prog').removeAttribute('value');$('prog').hidden=false;
+$('form').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;if(!pick)return say('msg','Choose a voice.',true);$('go').disabled=true;say('msg','Creating speech…');$('prog').removeAttribute('value');$('prog').hidden=false;const slow=setTimeout(()=>{if($('msg').textContent==='Creating speech…')say('msg','This voice is slow to start right now. Still working…')},9000);
  const job=Date.now()+'-'+Math.random().toString(36).slice(2),step=(done,total)=>{if(total>1&&$('go').disabled){$('prog').max=total;$('prog').value=done;say('msg',`Creating speech: part ${done} of ${total} done`)}},timer=WEB?0:setInterval(async()=>{const p=await api('/progress/'+job).catch(()=>null);if(p)step(p.done,p.total)},1000);
  try{const o={job,text:$('text').value,language:$('language').value,rate:$('rate').value,pitch:$('pitch').value,volume:$('volume').value};pick.languages?o.character_id=pick.id:o.clone=pick.id;
   const i=WEB?await makeWeb(o,step):await api('/generate',{method:'POST',body:form(o)});say('msg',`Done. ${i.note||'It is also in Recordings.'}`);playItem(i).catch(()=>{});if(!$('past').hidden)past()}
- catch(x){say('msg',x.message,true)}finally{clearInterval(timer);$('go').disabled=false;$('prog').hidden=true}};
+ catch(x){say('msg',x.message,true)}finally{clearTimeout(slow);clearInterval(timer);$('go').disabled=false;$('prog').hidden=true}};
 addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'&&!$('make').hidden)$('form').requestSubmit()});
 
 // ---- recordings
@@ -223,5 +224,7 @@ for(const k of['rate','pitch','volume']){$(k).oninput=()=>$(k+'Out').value=($(k)
 for(const k of['search','gender','speaks'])$(k).oninput=list;
 (async()=>{try{const st=await api('/status');WEB=!!st.web;maxText=st.max_text;document.querySelector('[data-tab=clone]').hidden=WEB;if(WEB)$('pSave').textContent='Download';people=(await api('/characters')).characters;for(const l of(await api('/languages')).languages)langs[l.code]=l.name;
  const opt=c=>el('option',{value:c,textContent:langs[c]});$('language').append(...Object.keys(langs).map(opt));$('speaks').append(...Object.keys(langs).filter(c=>people.some(p=>p.languages[0]===c)).map(opt));
- pick=people[0];await loadClones();$('text').focus()}catch(x){say('msg',x.message,true)}})();
+ pick=(WEB&&people.find(p=>p.id===+new URLSearchParams(location.search).get('voice')))||people[0];if(pick!==people[0])$('language').value=pick.languages[0];
+ if(WEB){$('home').hidden=false;$('home').onclick=()=>location.href='/';const t=sessionStorage.voxoraText;if(t){sessionStorage.removeItem('voxoraText');$('text').value=t;typed()}}
+ await loadClones();document.querySelector('.who.on')?.scrollIntoView({block:'nearest'});$('text').focus()}catch(x){say('msg',x.message,true)}})();
 </script></body></html>

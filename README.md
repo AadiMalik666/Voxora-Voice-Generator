@@ -16,7 +16,7 @@ You need Windows 10 or 11, Python 3.10 or newer, and an internet connection.
 
 ## Web version
 
-`main.py` is a website with the same design. Double-click `run_web.bat` to try it on this computer.
+`main.py` is a full website: a home page where visitors can try a voice, a gallery of all voices, a guide, about and privacy pages, and the studio (the same tool as the desktop app). The pages are in `site/`. Double-click `run_web.bat` to try it on this computer.
 To put it online, import this repository in Vercel; no settings are needed. Nothing is stored on the server: each visitor's recordings stay in their own browser. Voice cloning is only in the desktop app. Texts can have up to 20,000 characters.
 
 The voices come from Microsoft's online service through `edge-tts`, which is not an official interface. It may refuse requests from hosting companies.

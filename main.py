@@ -3,6 +3,7 @@
 Nothing is stored on the server. Each visitor's recordings stay in their own browser, and voice cloning is
 left out, because it would spend the owner's ElevenLabs credit. The desktop app is desktop.py.
 """
+import hashlib
 import re
 import time
 from collections import defaultdict, deque
@@ -10,12 +11,16 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.exceptions import HTTPException as AnyHTTPException
 
-from speech import NoAudio, candidates, explain, speak_part
+from speech import candidates, explain, with_backups
+from speech import speak as say
 from voices import BY_ID, CHARACTERS, LANGUAGES, SAMPLES, voice_for
 
 ROOT = Path(__file__).resolve().parent
+ADDRESS = "https://voxora-voice-generator.vercel.app"
+REPO = "https://github.com/AadiMalik666/Voxora-Voice-Generator"
 MAX_TEXT = 20_000  # checked in the page, which sends the text in parts
 MAX_PART = 1_000
 PER_MINUTE = 90  # requests for speech from one visitor
@@ -24,9 +29,64 @@ recent = defaultdict(deque)
 app = FastAPI(title="Voxora", docs_url=None, redoc_url=None, openapi_url=None)
 
 
-@app.exception_handler(HTTPException)
-async def http_error(_, e):
+# ------------------------------------------------------------------- the pages
+# Each file in site/ starts with a title line and a description line. The rest goes into layout.html.
+FILES = {"site.css": "text/css", "site.js": "text/javascript", "favicon.svg": "image/svg+xml", "og.png": "image/png"}
+VERSION = hashlib.sha256(b"".join((ROOT / "site" / f).read_bytes() for f in FILES)).hexdigest()[:10]
+
+
+def build(name, path):
+    title, description, body = (ROOT / "site" / f"{name}.html").read_text("utf-8").split("\n", 2)
+    html = (ROOT / "site" / "layout.html").read_text("utf-8").replace("{{main}}", body)
+    for key, value in {"title": title, "description": description, "path": path, "site": ADDRESS, "repo": REPO, "v": VERSION}.items():
+        html = html.replace("{{" + key + "}}", value)
+    return html
+
+
+PAGES = {path: build(name, path) for path, name in {"/": "home", "/voices": "voices", "/guide": "guide", "/about": "about", "/privacy": "privacy"}.items()}
+NOT_FOUND = build("404", "/")
+
+
+def add_page(path):
+    app.add_api_route(path, lambda: HTMLResponse(PAGES[path], headers={"Cache-Control": "no-cache"}), methods=["GET", "HEAD"])
+
+
+def add_file(name, kind):
+    app.add_api_route("/" + name, lambda: FileResponse(ROOT / "site" / name, media_type=kind, headers={"Cache-Control": "public, max-age=86400"}), methods=["GET", "HEAD"])
+
+
+for _path in PAGES:
+    add_page(_path)
+for _name, _kind in FILES.items():
+    add_file(_name, _kind)
+
+
+@app.get("/robots.txt")
+def robots():
+    return Response(f"User-agent: *\nAllow: /\nSitemap: {ADDRESS}/sitemap.xml\n", media_type="text/plain")
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    urls = "".join(f"<url><loc>{ADDRESS}{p}</loc></url>" for p in [*PAGES, "/studio"])
+    return Response(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>', media_type="application/xml")
+
+
+@app.middleware("http")
+async def safe_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.update({"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin"})
+    return response
+
+
+@app.exception_handler(AnyHTTPException)
+async def http_error(request: Request, e):
+    if e.status_code == 404 and "text/html" in request.headers.get("accept", ""):
+        return HTMLResponse(NOT_FOUND, 404)
     return JSONResponse({"error": e.detail}, e.status_code)
+
+
+# ------------------------------------------------------------------ the speech
 
 
 def check_visitor(request: Request):
@@ -47,20 +107,15 @@ def check_visitor(request: Request):
 
 
 async def first_working(text, names, rate, pitch, volume):
-    for name in names:
-        try:
-            return name, await speak_part(text, name, rate, pitch, volume, 2)
-        except NoAudio as e:
-            last = e
-        except Exception as e:
-            print("voice service:", type(e).__name__, e)
-            raise explain(e)
-    print("voice service: no audio from", names)
-    raise explain(last)
+    try:
+        return await say(text, with_backups(names), rate, pitch, volume)
+    except Exception as e:
+        print("voice service:", type(e).__name__, names)
+        raise explain(e)
 
 
-@app.get("/")
-def page():
+@app.get("/studio")
+def studio():
     return FileResponse(ROOT / "index.html", headers={"Cache-Control": "no-cache"})
 
 
@@ -106,8 +161,18 @@ async def speak(
 async def preview(request: Request, character_id: int):
     if character_id not in BY_ID:
         raise HTTPException(404, "That character does not exist.")
+    return await sample(request, character_id, next(x for x in BY_ID[character_id]["languages"] if x in LANGUAGES))
+
+
+@app.get("/hello/{language}")
+async def hello(request: Request, language: str):
+    if language not in LANGUAGES:
+        raise HTTPException(404, "That language is not available.")
+    return await sample(request, next((c for c in CHARACTERS if language in c["languages"]), CHARACTERS[0])["id"], language)
+
+
+async def sample(request, character_id, language):
     check_visitor(request)
-    language = next(x for x in BY_ID[character_id]["languages"] if x in LANGUAGES)
     v = voice_for(character_id, language)
     _, data = await first_working(SAMPLES[language], candidates(v["voice"], language), v["rate"], v["pitch"], 0)
     return Response(data, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400, s-maxage=2592000"})

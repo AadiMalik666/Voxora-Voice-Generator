@@ -1,0 +1,26 @@
+Guide: how to use Voxora
+How to create speech, make it sound natural, use long texts and install the Windows app, with answers to common questions.
+<div class="wrap page doc"><nav class="toc" aria-label="On this page"><a href="#start">Create your first recording</a><a href="#natural">Make it sound natural</a><a href="#controls">Speed, pitch and volume</a><a href="#long">Long texts</a><a href="#windows">Install on Windows</a><a href="#questions">Questions and answers</a></nav>
+<article><h1>Guide</h1>
+<h2 id="start">Create your first recording</h2>
+<ol><li>Open the <a href="/studio">studio</a> and type or paste your text. You can also open a plain text file.</li><li>Check the language. It must match the language of the text, because a voice cannot read a script it doesn't know.</li><li>Choose a character. The play button gives you a short sample.</li><li>Press <strong>Create speech</strong>, or Ctrl+Enter. The result plays at the bottom of the page.</li><li>Press <strong>Download</strong> to keep the MP3.</li></ol>
+<h2 id="natural">Make it sound natural</h2>
+<ul><li><strong>Use punctuation.</strong> Commas give short pauses, and full stops give longer ones. A question mark changes the tone.</li><li><strong>Write short sentences.</strong> They are easier to follow by ear.</li><li><strong>Spell out what could be misread.</strong> Write "Doctor Khan" instead of "Dr. Khan", or "23 December" instead of "23/12".</li><li><strong>Choose a native voice.</strong> Characters sound best in their own languages, shown on their card.</li><li><strong>Start a new line for a new idea.</strong></li></ul>
+<h2 id="controls">Speed, pitch and volume</h2>
+<div class="table"><table><thead><tr><th scope="col">Setting</th><th scope="col">Range</th><th scope="col">Good to know</th></tr></thead><tbody><tr><th scope="row">Speed</th><td>−50% to +100%</td><td>Try −10% for lessons and +10% for short adverts.</td></tr><tr><th scope="row">Pitch</th><td>−50 Hz to +50 Hz</td><td>Small changes of 5 to 10 Hz sound the most natural.</td></tr><tr><th scope="row">Volume</th><td>−50% to +50%</td><td>High values can distort. Often it is better to turn up your player.</td></tr></tbody></table></div>
+<p>Double-click a slider to reset it.</p>
+<h2 id="long">Long texts</h2>
+<p>The website accepts up to 20,000 characters at once. It cuts the text at sentence ends, creates the parts at the same time and joins them into one MP3. Keep the page open until it finishes; long texts can take a few minutes. The Windows app is better for whole chapters, with up to 100,000 characters.</p>
+<h2 id="windows">Install on Windows</h2>
+<ol><li>Install <a href="https://www.python.org/downloads/">Python</a> 3.10 or newer.</li><li>Download the <a href="{{repo}}/archive/refs/heads/main.zip">Voxora ZIP file</a> and extract it to a folder.</li><li>Double-click <code>run.bat</code>. The first start installs what the app needs, so it takes a few minutes. After that, <code>run.bat</code> opens Voxora in its own window.</li></ol>
+<p>Windows may warn you about a file from the internet. The full <a href="{{repo}}">source code</a> is public, so you can read what it does first.</p>
+<h2 id="questions">Questions and answers</h2><div class="faq">
+<details><summary>It says no speech came back. What should I do?</summary><p>Check that the language matches your text, for example Hindi for देवनागरी text. If it does, wait a moment and try again. The voice service sometimes refuses a request.</p></details>
+<details><summary>Why did a different voice speak?</summary><p>If a character's usual voice doesn't respond, Voxora uses another one in the same language and tells you.</p></details>
+<details><summary>Where are my recordings?</summary><p>Under Recordings in the studio, in the browser you used. They don't appear on your other devices. Clearing your browser data deletes them, so download the ones you want to keep.</p></details>
+<details><summary>Why do some characters sound alike?</summary><p>There are 101 characters but fewer real voices. In some languages only two exist. Characters who share a voice in one of their own languages get a different pitch or speed.</p></details>
+<details><summary>Is there a limit on how much I can create?</summary><p>There is a limit on requests per minute, so that everyone gets a turn. If you reach it, wait a minute.</p></details>
+<details><summary>Can I clone my own voice?</summary><p>Only in the Windows app, with your own ElevenLabs key and a plan that includes cloning. Clone only your own voice, or a voice whose owner has agreed.</p></details>
+<details><summary>Can I use the audio commercially?</summary><p>Voxora can't give you that permission. The voices belong to Microsoft and are reached through an unofficial route. Check Microsoft's terms, or use their official Azure Speech service.</p></details>
+<details><summary>What should I not use it for?</summary><p>Don't use generated speech to deceive people, to pretend to be a real person, or to harass anyone. If listeners could mistake it for a real recording, tell them it is computer-generated.</p></details>
+</div><p>Is something missing or broken? <a href="{{repo}}/issues">Report it on GitHub</a>.</p></article></div>
