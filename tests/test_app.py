@@ -72,6 +72,8 @@ class Voices(unittest.TestCase):
                     self.assertNotIn((lang, *v.values()), seen, c["name"])
                     seen[lang, *v.values()] = c["name"]
                 self.assertLessEqual(abs(v["pitch"]), 50)
+            for lang in voices.LANGUAGES:
+                self.assertNotRegex(voices.voice_for(c["id"], lang)["voice"], "Ana|Yunxia|zh-HK|liaoning|shaanxi")
         self.assertEqual(voices.voice_for(2, "en")["voice"][:5], "en-GB")
 
 

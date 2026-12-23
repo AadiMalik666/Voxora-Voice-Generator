@@ -183,11 +183,11 @@ async def preview(character_id: int):
     """A short sample in the character's own language, made once and then kept."""
     if character_id not in BY_ID:
         raise HTTPException(404, "That character does not exist.")
-    file = OUTPUT / "previews" / f"{character_id}.mp3"
+    language = next(x for x in BY_ID[character_id]["languages"] if x in LANGUAGES)
+    v = voice_for(character_id, language)
+    file = OUTPUT / "previews" / f"{character_id}_{v['voice']}_{v['pitch']}_{v['rate']}.mp3"  # a new voice gets a new sample
     if not file.exists():
         file.parent.mkdir(exist_ok=True)
-        language = next(x for x in BY_ID[character_id]["languages"] if x in LANGUAGES)
-        v = voice_for(character_id, language)
         try:
             await edge_speak(SAMPLES[language], file, language, v["voice"], v["rate"], v["pitch"], 0, f"preview-{character_id}")
         finally:

@@ -4,7 +4,10 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VOICES = json.loads((ROOT / "voices.json").read_text("utf-8"))
+CHILDREN = {"en-US-AnaNeural", "zh-CN-YunxiaNeural"}  # every character is an adult
+# Chinese is Mandarin here: the Hong Kong voices would read it in Cantonese, and two others speak regional dialects.
+NOT_MANDARIN = ("zh-HK", "zh-CN-liaoning", "zh-CN-shaanxi")
+VOICES = [v for v in json.loads((ROOT / "voices.json").read_text("utf-8")) if v["name"] not in CHILDREN and not v["locale"].startswith(NOT_MANDARIN)]
 _data = json.loads((ROOT / "characters.json").read_text("utf-8"))
 CHARACTERS = _data["characters"]
 BY_ID = {c["id"]: c for c in CHARACTERS}
